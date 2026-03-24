@@ -40,9 +40,6 @@
                         </div>
 
                         <div class="text-center mt-3">
-                            <!--<a th:href="@{/member/find}" class="text-decoration-none text-muted small">아이디 찾기</a>
-                            <span class="text-muted mx-2 small">|</span>
-                            <a th:href="@{/member/find}" class="text-decoration-none text-muted small">비밀번호 찾기</a>-->
                             <a th:href="@{/member/find}" class="text-decoration-none text-muted small">아이디 찾기</a>
                             <span>|</span>
                             <a th:href="@{/member/find-pw-page}" class="text-decoration-none text-muted small">비밀번호 찾기</a>
@@ -59,28 +56,35 @@
 </div>
 
 <script layout:fragment="script" th:inline="javascript">
-    /* 컨트롤러에서 전달받는 결과/에러 메시지 처리 */
-    /*const result = [[${result}]];
-    const error = [[${error}]];*/
-    const result = /*[[${result}]]*/ null;
-    const error = /*[[${error}]]*/ null;
 
-    // 1. 알림 메시지 통합 처리
+    // Thymeleaf 인라인 변수: 컨트롤러에서 RedirectAttributes로 전달된 FlashAttribute 값
+    // /*[[${...}]]*/ null 형태: 서버값이 없으면 null로 처리 (JS 문법 오류 방지)
+    const result = /*[[${result}]]*/ null; // 성공 결과 (예: "success", "pwChanged")
+    const error  = /*[[${error}]]*/  null; // 로그인 실패 에러 (예: "id", "password")
+
     window.onload = function() {
+
+        // 1. 회원가입/비밀번호 변경 성공 메시지 처리
+        // joinPost() → "success", resetPwPost()/changePwPost() → "pwChanged" 로 전달됨
         if(result === 'success') {
             alert("회원가입이 완료되었습니다! 로그인 해주세요.");
         } else if(result === 'pwChanged') {
             alert("비밀번호가 변경되었습니다. 다시 로그인 해주세요.");
         }
 
-        // 2. 로그인 에러 처리 (보안을 위해 구체적 사유 대신 통합 메시지 권장)
+        // 2. 로그인 실패 에러 처리
+        // 아이디 불일치("id") / 비밀번호 불일치("password") 구분 없이 통합 메시지 표시
+        // → 보안상 어떤 항목이 틀렸는지 구체적으로 노출하지 않는 것이 권장됨
         if(error) {
             alert("아이디 또는 비밀번호를 확인해주세요.");
         }
 
-        // 3. 로그아웃 확인
+        // 3. 로그아웃 성공 메시지 처리
+        // logout() → redirectAttributes.addFlashAttribute("logout", "success") 로 전달됨
         const logout = /*[[${logout}]]*/ null;
-        if (logout) { alert("정상적으로 로그아웃 되었습니다."); }
+        if(logout) {
+            alert("정상적으로 로그아웃 되었습니다.");
+        }
     };
 </script>
 </body>

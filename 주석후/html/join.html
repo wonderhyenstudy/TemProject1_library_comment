@@ -95,27 +95,33 @@
 </div>
 
 <script layout:fragment="script" th:inline="javascript">
-    /* 기존 로직 100% 동일 유지 */
+
+    // 중복확인 완료 여부 플래그 (둘 다 true여야 폼 제출 가능)
     let isIdChecked = false;
     let isEmailChecked = false;
 
+    /* ── 아이디 중복확인 버튼 클릭 ── */
     document.querySelector("#checkIdBtn").addEventListener("click", function() {
         const mid = document.querySelector("#mid").value;
-        const msgArea = document.querySelector("#idCheckMsg");
+        const msgArea = document.querySelector("#idCheckMsg"); // 결과 메시지 표시 영역
 
+        // 4자 미만이면 서버 요청 없이 바로 차단
         if(mid.length < 4) {
             alert("아이디는 4자 이상 입력해야 합니다.");
             return;
         }
 
+        // AJAX로 /member/checkId 호출 → 서버 응답: "exist" or "ok"
         fetch(`/member/checkId?mid=${mid}`)
             .then(response => response.text())
             .then(data => {
                 if(data === "exist") {
+                    // 중복 아이디: 빨간 메시지 + 플래그 false
                     msgArea.innerText = "이미 사용 중인 아이디입니다.";
                     msgArea.style.color = "red";
                     isIdChecked = false;
                 } else {
+                    // 사용 가능 아이디: 초록 메시지 + 플래그 true
                     msgArea.innerText = "사용 가능한 아이디입니다.";
                     msgArea.style.color = "green";
                     isIdChecked = true;
@@ -123,14 +129,17 @@
             });
     });
 
+    /* ── 이메일 중복확인 버튼 클릭 ── */
     document.querySelector("#checkEmailBtn").addEventListener("click", function() {
         const email = document.querySelector("#email").value;
 
+        // @ 없으면 이메일 형식 오류로 차단
         if(!email.includes('@')) {
             alert("올바른 이메일 형식이 아닙니다.");
             return;
         }
 
+        // AJAX로 /member/checkEmail 호출 → 서버 응답: "exist" or "ok"
         fetch(`/member/checkEmail?email=${email}`)
             .then(res => res.text())
             .then(data => {
@@ -139,20 +148,24 @@
                     isEmailChecked = false;
                 } else {
                     alert("사용 가능한 이메일입니다.");
-                    isEmailChecked = true;
+                    isEmailChecked = true; // 플래그 true로 설정
                 }
             })
             .catch(err => console.error("에러 발생:", err));
     });
 
+    /* ── 폼 제출 시 중복확인 완료 여부 검증 ── */
     document.querySelector("#joinForm").addEventListener("submit", function(e) {
+        // 아이디 중복확인을 하지 않은 경우 제출 차단
         if(!isIdChecked) {
-            e.preventDefault();
+            e.preventDefault(); // 폼 제출 막기
             alert("아이디 중복 확인을 먼저 해주세요.");
+        // 이메일 중복확인을 하지 않은 경우 제출 차단
         } else if(!isEmailChecked) {
             e.preventDefault();
             alert("이메일 중복 확인을 먼저 해주세요.");
         }
+        // 둘 다 true면 폼 정상 제출 → POST /member/join
     });
 </script>
 
